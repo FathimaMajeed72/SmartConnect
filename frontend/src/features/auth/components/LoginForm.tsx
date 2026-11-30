@@ -60,7 +60,7 @@ export default function LoginForm() {
           break;
 
         case "PARENT":
-          navigate("/parent/dashboard");
+          navigate("/parent");
           break;
 
         default:

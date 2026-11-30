@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import type { ParentChild } from "../children/types/children.type";
 import { useParentChildren } from "../children/hooks/useParentChildren";
@@ -20,6 +20,20 @@ export function ParentProvider({ children: content }: { children: ReactNode }) {
 
   const selectedChild =
     parentChildren.find((child) => child.id === selectedChildId) ?? null;
+
+    useEffect(() => {
+    if (isLoading || isError || !selectedChildId) {
+      return;
+    }
+
+    const childExists = parentChildren.some(
+      (child) => child.id === selectedChildId,
+    );
+
+    if (!childExists) {
+      localStorage.removeItem(SELECTED_CHILD_KEY);
+    }
+  }, [parentChildren, selectedChildId, isLoading, isError]);
 
   const setSelectedChild = (child: ParentChild) => {
     setSelectedChildId(child.id);

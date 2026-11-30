@@ -23,7 +23,8 @@ export default function ChildSwitcher() {
 
     if (child) {
       setSelectedChild(child);
-      navigate(`/parent/children/${child.id}`);
+      // navigate(`/parent/children/${child.id}`);
+       navigate("/parent/dashboard");
     }
   };
 
@@ -32,7 +33,7 @@ export default function ChildSwitcher() {
       value={selectedChild?.id ?? ""}
       onValueChange={handleChildChange}
     >
-      <SelectTrigger className="w-50">
+      <SelectTrigger className="w-45 border-purple-200 bg-background focus:ring-purple-500">
         <SelectValue placeholder="Select Child" />
       </SelectTrigger>
 

@@ -5,12 +5,10 @@ import Topbar from "@/shared/components/Topbar";
 
 import { sidebarItems } from "../config/sidebar";
 import { pageTitles } from "../config/page-titles";
-import { ParentProvider } from "../context/parent-provider";
 import ChildSwitcher from "../components/ChildSwitcher";
 
 export default function ParentLayout() {
   return (
-    <ParentProvider>
       <div className="flex min-h-screen">
         <div className="hidden w-64 border-r lg:block">
           <Sidebar items={sidebarItems} dashboardPath="/parent/dashboard" />
@@ -31,6 +29,5 @@ export default function ParentLayout() {
           </main>
         </div>
       </div>
-    </ParentProvider>
   );
 }

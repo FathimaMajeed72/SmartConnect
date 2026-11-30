@@ -3,14 +3,11 @@ import { useState } from "react";
 import { useParent } from "../context/use-parent";
 import { useParentAttendance } from "../attendance/hooks/use-parent-attendance";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-
-import { Button } from "@/shared/ui/button";
-import { Badge } from "@/shared/ui/badge";
-
-import DataTable, { type DataTableColumn } from "@/shared/components/DataTable";
-
-import type { ParentAttendanceRecord } from "../attendance/types/parent-attendance.types";
+import AttendanceSummary from "../attendance/components/AttendanceSummary";
+import AttendanceFilters from "../attendance/components/AttendanceFilters";
+import AttendanceHistory from "../attendance/components/AttendanceHistory";
+import { Card, CardContent } from "@/shared/ui/card";
+import { CalendarDays, GraduationCap, Users } from "lucide-react";
 
 const ParentAttendance = () => {
   const [startDate, setStartDate] = useState("");
@@ -37,272 +34,110 @@ const ParentAttendance = () => {
     return <div>Unable to load attendance. Please try again.</div>;
   }
 
-  const summary = data?.summary;
-
-  const columns: DataTableColumn<ParentAttendanceRecord>[] = [
-    {
-      header: "Date",
-      cell: (record) =>
-        new Date(record.date).toLocaleDateString("en-IN", {
-          day: "2-digit",
-          month: "short",
-          year: "numeric",
-        }),
-    },
-    {
-      header: "Status",
-      cell: (record) => {
-        const statusStyles: Record<string, string> = {
-          PRESENT: "bg-green-100 text-green-700",
-          ABSENT: "bg-red-100 text-red-700",
-          LATE: "bg-yellow-100 text-yellow-700",
-          EXCUSED: "bg-blue-100 text-blue-700",
-        };
-
-        return (
-          <Badge className={statusStyles[record.status]}>{record.status}</Badge>
-        );
-      },
-    },
-    {
-      header: "Remarks",
-      cell: (record) => record.remarks || "-",
-    },
-  ];
-
   return (
     <div className="space-y-6">
       {/* Page Heading */}
-      <div>
-        <h1 className="text-2xl font-semibold">Attendance</h1>
-        <p className="text-sm text-muted-foreground">
-          Attendance overview for {selectedChild.firstName}{" "}
-          {selectedChild.lastName}
-        </p>
+      <div className="space-y-5">
+        <div>
+          <h1 className="text-2xl font-semibold">Attendance</h1>
+          <p className="text-sm text-muted-foreground">
+            Monitor your child's attendance and track their progress.
+          </p>
+        </div>
+
+        {/* Student Information */}
+        <Card className="rounded-[20px] shadow-none">
+          <CardContent className="flex flex-col gap-5 p-5 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-sm text-muted-foreground">Student</p>
+
+              <h2 className="text-lg font-semibold">
+                {selectedChild.firstName} {selectedChild.lastName}
+              </h2>
+
+              <p className="text-sm text-muted-foreground">
+                Admission No: {selectedChild.admissionNumber}
+              </p>
+            </div>
+
+            <div className="flex flex-wrap gap-6">
+              <div className="flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+                  <GraduationCap size={20} />
+                </div>
+
+                <div>
+                  <p className="text-xs text-muted-foreground">Class</p>
+                  <p className="text-sm font-medium">
+                    {selectedChild.className}
+                  </p>
+                </div>
+              </div>
+
+              {selectedChild.batchName && (
+                <div className="flex items-center gap-2">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+                    <Users size={20} />
+                  </div>
+
+                  <div>
+                    <p className="text-xs text-muted-foreground">Batch</p>
+                    <p className="text-sm font-medium">
+                      {selectedChild.batchName}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-100 text-purple-600">
+                  <CalendarDays size={20} />
+                </div>
+
+                <div>
+                  <p className="text-xs text-muted-foreground">Academic Year</p>
+                  <p className="text-sm font-medium">
+                    {selectedChild.academicYear}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       {/* Attendance Summary */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">
-              Attendance Percentage
-            </CardTitle>
-          </CardHeader>
+      <AttendanceSummary summary={data?.summary} />
 
-          <CardContent className="space-y-3">
-            <div className="flex items-center justify-between">
-              <p className="text-2xl font-bold">
-                {summary?.attendancePercentage ?? 0}%
-              </p>
-
-              <span className="text-xs text-muted-foreground">
-                {summary?.attendedDays ?? 0} /{" "}
-                {summary?.totalAttendanceDays ?? 0} days
-              </span>
-            </div>
-
-            <div
-              className="h-2 w-full overflow-hidden rounded-full bg-muted"
-              role="progressbar"
-              aria-label="Attendance percentage"
-              aria-valuenow={summary?.attendancePercentage ?? 0}
-              aria-valuemin={0}
-              aria-valuemax={100}
-            >
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-300"
-                style={{
-                  width: `${Math.min(
-                    Math.max(summary?.attendancePercentage ?? 0, 0),
-                    100,
-                  )}%`,
-                }}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Present</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{summary?.present ?? 0}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Absent</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{summary?.absent ?? 0}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Late</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{summary?.late ?? 0}</p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm font-medium">Excused</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-2xl font-bold">{summary?.excused ?? 0}</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Date Range Filters */}
-      <div className="flex flex-wrap items-end gap-4">
-        <div className="space-y-2">
-          <label htmlFor="attendanceMonth" className="text-sm font-medium">
-            Select Month
-          </label>
-
-          <input
-            id="attendanceMonth"
-            type="month"
-            value={
-              startDate &&
-              endDate &&
-              startDate.slice(0, 7) === endDate.slice(0, 7) &&
-              startDate.endsWith("-01") &&
-              Number(endDate.slice(8, 10)) ===
-                new Date(
-                  Number(endDate.slice(0, 4)),
-                  Number(endDate.slice(5, 7)),
-                  0,
-                ).getDate()
-                ? startDate.slice(0, 7)
-                : ""
-            }
-            max={new Date().toISOString().slice(0, 7)}
-            onChange={(e) => {
-              const month = e.target.value;
-
-              if (!month) return;
-
-              const [year, monthNumber] = month.split("-").map(Number);
-
-              const lastDay = new Date(year, monthNumber, 0).getDate();
-
-              setStartDate(`${month}-01`);
-              setEndDate(`${month}-${String(lastDay).padStart(2, "0")}`);
-              setPage(1);
-            }}
-            className="h-10 rounded-md border px-3 text-sm"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor="startDate" className="text-sm font-medium">
-            From Date
-          </label>
-          <input
-            id="startDate"
-            type="date"
-            value={startDate}
-            max={endDate || undefined}
-            onChange={(e) => {
-              setStartDate(e.target.value);
-              setPage(1);
-            }}
-            className="h-10 rounded-md border px-3 text-sm"
-          />
-        </div>
-
-        <div className="space-y-2">
-          <label htmlFor="endDate" className="text-sm font-medium">
-            To Date
-          </label>
-          <input
-            id="endDate"
-            type="date"
-            value={endDate}
-            min={startDate || undefined}
-            onChange={(e) => {
-              setEndDate(e.target.value);
-              setPage(1);
-            }}
-            className="h-10 rounded-md border px-3 text-sm"
-          />
-        </div>
-
-        <Button
-          variant="outline"
-          onClick={() => {
-            setStartDate("");
-            setEndDate("");
-            setPage(1);
-          }}
-          disabled={!startDate && !endDate}
-        >
-          Clear Filters
-        </Button>
-      </div>
+      {/* Date Filters */}
+      <AttendanceFilters
+        startDate={startDate}
+        endDate={endDate}
+        onStartDateChange={(date) => {
+          setStartDate(date);
+          setPage(1);
+        }}
+        onEndDateChange={(date) => {
+          setEndDate(date);
+          setPage(1);
+        }}
+        onClear={() => {
+          setStartDate("");
+          setEndDate("");
+          setPage(1);
+        }}
+      />
 
       {/* Attendance History */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Attendance History</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Daily attendance records
-          </p>
-        </CardHeader>
-
-        <CardContent className="space-y-4">
-          <DataTable
-            columns={columns}
-            data={data?.attendance ?? []}
-            isLoading={isLoading}
-            loadingMessage="Loading attendance records..."
-            emptyMessage="No attendance records found."
-            getRowKey={(record) => record.id}
-          />
-
-          {/* Pagination */}
-          <div className="flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted-foreground">
-              Showing {data?.attendance.length ?? 0} of{" "}
-              {data?.pagination.total ?? 0} records
-            </p>
-
-            <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={page <= 1 || isFetching}
-                onClick={() => setPage((prev) => prev - 1)}
-              >
-                Previous
-              </Button>
-
-              <span className="text-sm">
-                Page {page} of {Math.max(data?.pagination.totalPages ?? 0, 1)}
-              </span>
-
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={
-                  isFetching || page >= (data?.pagination.totalPages ?? 0)
-                }
-                onClick={() => setPage((prev) => prev + 1)}
-              >
-                Next
-              </Button>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <AttendanceHistory
+        attendance={data?.attendance ?? []}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        page={page}
+        totalPages={data?.pagination.totalPages ?? 0}
+        totalRecords={data?.pagination.total ?? 0}
+        onPageChange={setPage}
+      />
     </div>
   );
 };

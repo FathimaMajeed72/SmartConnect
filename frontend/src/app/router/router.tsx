@@ -22,8 +22,9 @@ import TeacherAttendance from "@/features/teacher/pages/TeacherAttendance";
 import AdminAttendance from "@/features/admin/pages/AdminAttendance";
 import TeacherLayout from "@/features/teacher/layouts/TeacherLayout";
 import ParentLayout from "@/features/parent/layouts/ParentLayout";
-import ChildDashboard from "@/features/parent/pages/ChildDashboard";
 import ParentAttendance from "@/features/parent/pages/ParentAttendance";
+import ParentProviderLayout from "@/features/parent/layouts/ParentProviderLayout";
+import ParentChildSelection from "@/features/parent/pages/ParentChildSelection";
 
 const router = createBrowserRouter([
   {
@@ -118,19 +119,28 @@ const router = createBrowserRouter([
         element: <RoleProtectedRoute allowedRole="PARENT" />,
         children: [
           {
-            element: <ParentLayout />,
+            element: <ParentProviderLayout />,
             children: [
               {
-                path: "/parent/dashboard",
-                element: <ParentDashboard />,
+                path: "/parent",
+                element: <ParentChildSelection />,
               },
               {
-                path: "/parent/children/:childId",
-                element: <ChildDashboard />,
-              },
-              {
-                path: "/parent/attendance",
-                element: <ParentAttendance />,
+                element: <ParentLayout />,
+                children: [
+                  {
+                    path: "/parent/dashboard",
+                    element: <ParentDashboard />,
+                  },
+                  // {
+                  //   path: "/parent/children/:childId",
+                  //   element: <ChildDashboard />,
+                  // },
+                  {
+                    path: "/parent/attendance",
+                    element: <ParentAttendance />,
+                  },
+                ],
               },
             ],
           },
