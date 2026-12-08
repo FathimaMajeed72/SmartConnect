@@ -2,7 +2,7 @@ import { Router } from "express";
 import { adminController } from "../../composition/admin.container";
 import { authorize } from "../../../../shared/presentation/middlewares/authorize.middleware";
 import { Role } from "../../../auth/domain/enums/role.enum";
-import { authenticate } from "../../../../shared/presentation/middlewares/authenticate.middleware";
+import { authenticate } from "../../../../shared/presentation/middlewares/middleware.container";
 import { validateQuery } from "../../../../shared/presentation/middlewares/validate-query.middleware";
 import { getParentsSchema } from "../validators/get-parents.validator";
 import { validate } from "../../../../shared/presentation/middlewares/validation.middleware";

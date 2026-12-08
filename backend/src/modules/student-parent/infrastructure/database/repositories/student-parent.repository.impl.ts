@@ -115,6 +115,15 @@ export class StudentParentRepositoryImpl
 
     return this._model.exists(filter).then(Boolean);
   }
+
+  async findActiveByStudentIds(studentIds: string[]): Promise<StudentParentEntity[]> {
+    const documents = await this._model.find({
+      studentId: { $in: studentIds },
+      status: StudentParentStatus.ACTIVE,
+    });
+
+    return documents.map((document) => this.toDomain(document));
+  }
 }
 
 function isDuplicateStudentParentError(error: unknown): boolean {

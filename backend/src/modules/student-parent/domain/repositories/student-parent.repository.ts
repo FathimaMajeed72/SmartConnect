@@ -17,4 +17,6 @@ export interface IStudentParentRepository extends IBaseRepository<StudentParentE
   findByParentUserId(parentUserId: string): Promise<StudentParentEntity[]>;
 
   existsActivePrimaryContact(studentId: string, excludeRelationshipId?: string): Promise<boolean>;
+
+  findActiveByStudentIds(studentIds: string[]): Promise<StudentParentEntity[]>;
 }

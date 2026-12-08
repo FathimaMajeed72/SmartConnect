@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { subjectController } from "../../composition/subject.container";
 
-import { authenticate } from "../../../../shared/presentation/middlewares/authenticate.middleware";
+import { authenticate } from "../../../../shared/presentation/middlewares/middleware.container";
 import { authorize } from "../../../../shared/presentation/middlewares/authorize.middleware";
 import { validate } from "../../../../shared/presentation/middlewares/validation.middleware";
 import { validateQuery } from "../../../../shared/presentation/middlewares/validate-query.middleware";

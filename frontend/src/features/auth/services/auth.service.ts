@@ -8,12 +8,19 @@ export const login = async (data: LoginFormData): Promise<LoginResponse> => {
   return response.data.data;
 };
  
-export const refreshSession = async () => {
-  const response = await api.post(API_ROUTES.AUTH.REFRESH_TOKEN);
+let refreshPromise: Promise<LoginResponse> | null = null;
 
-  console.log(response.data);
+export const refreshSession = (): Promise<LoginResponse> => {
+  if (!refreshPromise) {
+    refreshPromise = api
+      .post(API_ROUTES.AUTH.REFRESH_TOKEN)
+      .then((response) => response.data.data)
+      .finally(() => {
+        refreshPromise = null;
+      });
+  }
 
-  return response.data.data;
+  return refreshPromise;
 };
 
 export const logoutUser = async () => {

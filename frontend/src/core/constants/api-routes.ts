@@ -30,4 +30,12 @@ export const API_ROUTES = {
     CHILDREN: "/parent/student-parents/children",
     ATTENDANCE: "/parent/attendance",
   },
+
+  NOTIFICATION: {
+    ROOT: "/notifications",
+    UNREAD_COUNT: "/notifications/unread-count",
+    MARK_AS_READ: (id: string) => `/notifications/${id}/read`,
+    MARK_ALL_AS_READ: "/notifications/read-all",
+  },
+  
 } as const;

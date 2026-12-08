@@ -27,6 +27,10 @@ import { DuplicateKeyError } from "../../../../shared/errors/duplicate-key.error
 
 import { ITransactionManager } from "../../../../shared/domain/transactions/transaction-manager.interface";
 
+import { IStudentParentRepository } from "../../../student-parent/domain/repositories/student-parent.repository";
+import { INotificationService } from "../../../notification/application/services/notification.service.interface";
+import { NotificationType } from "../../../notification/domain/enums/notification-type.enum";
+
 export class MarkAttendanceUseCase implements IMarkAttendanceUseCase {
   constructor(
     private readonly _attendanceRepository: IAttendanceRepository,
@@ -34,6 +38,8 @@ export class MarkAttendanceUseCase implements IMarkAttendanceUseCase {
     private readonly _batchRepository: IBatchRepository,
     private readonly _studentRepository: IStudentRepository,
     private readonly _transactionManager: ITransactionManager,
+    private readonly _studentParentRepository: IStudentParentRepository,
+    private readonly _notificationService: INotificationService,
   ) {}
 
   async execute(request: MarkAttendanceRequest, userId: string): Promise<MarkAttendanceResponse> {
@@ -142,6 +148,55 @@ export class MarkAttendanceUseCase implements IMarkAttendanceUseCase {
       }
 
       throw error;
+    }
+
+    try {
+      const studentIds = [...new Set(savedAttendance.map((record) => record.studentId))];
+
+      const parentRelationships =
+        await this._studentParentRepository.findActiveByStudentIds(studentIds);
+
+      const studentMap = new Map(activeStudents.map((student) => [student.id, student]));
+
+      const attendanceMap = new Map(savedAttendance.map((record) => [record.studentId, record]));
+
+      const notificationResults = await Promise.allSettled(
+        parentRelationships.map((relationship) => {
+          const student = studentMap.get(relationship.studentId);
+
+          if (!student) {
+            return Promise.resolve();
+          }
+
+          const attendanceRecord = attendanceMap.get(relationship.studentId);
+
+          if (!attendanceRecord) {
+            return Promise.resolve();
+          }
+
+          const studentName = `${student.firstName} ${student.lastName}`;
+          const attendanceStatus =
+            attendanceRecord.status.charAt(0) + attendanceRecord.status.slice(1).toLowerCase();
+
+          return this._notificationService.createNotification({
+            userId: relationship.parentUserId,
+            title: "Attendance Marked",
+            message: `${studentName} was marked ${attendanceStatus} on ${dateKey}.`,
+            type: NotificationType.ATTENDANCE,
+            referenceId: attendanceRecord.id,
+            referenceType: "ATTENDANCE",
+            studentId: attendanceRecord.studentId,
+          });
+        }),
+      );
+
+      notificationResults.forEach((result) => {
+        if (result.status === "rejected") {
+          console.error("Failed to create attendance notification:", result.reason);
+        }
+      });
+    } catch (error) {
+      console.error("Failed to process attendance notifications:", error);
     }
 
     const summary = {

@@ -21,6 +21,8 @@ import { GetAdminBatchAttendanceUseCase } from "../application/use-cases/get-adm
 import { StudentParentRepositoryImpl } from "../../student-parent/infrastructure/database/repositories/student-parent.repository.impl";
 import { GetParentAttendanceUseCase } from "../application/use-cases/get-parent-attendance.use-case";
 
+import { notificationService } from "../../notification/composition/notification.container";
+
 const attendanceRepository = new AttendanceRepositoryImpl();
 const teacherRepository = new TeacherRepositoryImpl();
 const batchRepository = new BatchRepositoryImpl();
@@ -29,10 +31,7 @@ const classRepository = new ClassRepositoryImpl();
 const transactionManager = new MongoTransactionManager();
 const studentParentRepository = new StudentParentRepositoryImpl();
 
-const batchAttendanceService = new BatchAttendanceService(
-  attendanceRepository,
-  studentRepository,
-);
+const batchAttendanceService = new BatchAttendanceService(attendanceRepository, studentRepository);
 
 const markAttendanceUseCase = new MarkAttendanceUseCase(
   attendanceRepository,
@@ -40,6 +39,8 @@ const markAttendanceUseCase = new MarkAttendanceUseCase(
   batchRepository,
   studentRepository,
   transactionManager,
+  studentParentRepository,
+  notificationService,
 );
 
 const getBatchAttendanceUseCase = new GetBatchAttendanceUseCase(
@@ -53,6 +54,8 @@ const updateAttendanceUseCase = new UpdateAttendanceUseCase(
   teacherRepository,
   batchRepository,
   studentRepository,
+  studentParentRepository,
+  notificationService,
 );
 
 const getMyBatchUseCase = new GetMyBatchUseCase(
@@ -82,13 +85,12 @@ const getSchoolAttendanceUseCase = new GetSchoolAttendanceUseCase(
   attendanceRepository,
 );
 
-const getAdminBatchAttendanceUseCase =
-  new GetAdminBatchAttendanceUseCase(
-    batchRepository,
-    batchAttendanceService,
-  );
+const getAdminBatchAttendanceUseCase = new GetAdminBatchAttendanceUseCase(
+  batchRepository,
+  batchAttendanceService,
+);
 
-  const getParentAttendanceUseCase = new GetParentAttendanceUseCase(
+const getParentAttendanceUseCase = new GetParentAttendanceUseCase(
   attendanceRepository,
   studentParentRepository,
 );

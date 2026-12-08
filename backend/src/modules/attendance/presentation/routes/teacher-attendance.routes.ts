@@ -2,7 +2,7 @@ import { Router } from "express";
 
 import { attendanceController } from "../../composition/attendance.container";
 
-import { authenticate } from "../../../../shared/presentation/middlewares/authenticate.middleware";
+import { authenticate } from "../../../../shared/presentation/middlewares/middleware.container";
 import { authorize } from "../../../../shared/presentation/middlewares/authorize.middleware";
 import { validate } from "../../../../shared/presentation/middlewares/validation.middleware";
 

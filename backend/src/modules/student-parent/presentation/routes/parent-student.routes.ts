@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { studentParentController } from "../../composition/student-parent.container";
-import { authenticate } from "../../../../shared/presentation/middlewares/authenticate.middleware";
+import { authenticate } from "../../../../shared/presentation/middlewares/middleware.container";
 import { authorize } from "../../../../shared/presentation/middlewares/authorize.middleware";
 import { Role } from "../../../auth/domain/enums/role.enum";
 

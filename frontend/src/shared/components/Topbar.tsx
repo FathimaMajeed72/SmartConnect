@@ -1,4 +1,4 @@
-import { Bell, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { useLocation } from "react-router-dom";
 import type { ReactNode } from "react";
 
@@ -9,6 +9,8 @@ import Sidebar from "./Sidebar";
 import UserMenu from "./UserMenu";
 
 import type { SidebarItem } from "@/shared/types/sidebar";
+
+import NotificationBell from "@/features/notification/components/NotificationBell";
 
 interface TopbarProps {
   pageTitles: Record<string, string>;
@@ -53,9 +55,10 @@ export default function Topbar({
       <div className="flex items-center gap-4">
         {children}
 
-        <Button variant="ghost" size="icon">
+        {/* <Button variant="ghost" size="icon">
           <Bell className="h-5 w-5" />
-        </Button>
+        </Button> */}
+        <NotificationBell />
 
         <UserMenu />
       </div>

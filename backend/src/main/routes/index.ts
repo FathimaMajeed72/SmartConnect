@@ -12,6 +12,7 @@ import adminAttendanceRoutes from "../../modules/attendance/presentation/routes/
 import teacherAttendanceRoutes  from "../../modules/attendance/presentation/routes/teacher-attendance.routes";
 import parentStudentRoutes from "../../modules/student-parent/presentation/routes/parent-student.routes";
 import parentAttendanceRoutes from "../../modules/attendance/presentation/routes/parent-attendance.routes";
+import notificationRoutes from "../../modules/notification/presentation/routes/notification.routes";
 
 
 const router = Router();
@@ -36,5 +37,7 @@ router.use("/teacher/attendance", teacherAttendanceRoutes);
 router.use("/parent/attendance", parentAttendanceRoutes);
 
 router.use("/parent/student-parents", parentStudentRoutes);
+
+router.use("/notifications", notificationRoutes);
 
 export default router;
